@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAV.TOOLS - Xatframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@keyframes abrir{0%{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes favPop{0%,to{transform:scale(1)}45%{transform:scale(1.35)}}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes brilho{0%{background-position:-120px 0}to{background-position:120px 0}}
+*,::after,::before{box-sizing:border-box}
+*{-webkit-user-select:none;-ms-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+body,html{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:0 0!important;font-family:"Poppins",ui-sans-serif,system-ui,sans-serif;color:#ededf2;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{display:flex;justify-content:center;position:relative}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+button::-moz-focus-inner{border:0;padding:0}
+.hidden{display:none!important}
+:root{--g:.7;--glass-top:26,26,32;--glass-bot:6,6,9;--line:rgba(255,255,255,.11);--line-hi:rgba(255,255,255,.22);--hi:inset 0 1px 0 rgba(255,255,255,.10);--blur:blur(18px) saturate(160%);--prism:linear-gradient(115deg,#ff7ad9 0%,#b38cff 18%,#7fb2ff 36%,#6ff0e0 54%,#c8ff8a 70%,#ffe27a 84%,#ff9a7a 100%);--txt-main:#fff;--txt-soft:#d6d6de;--txt-muted:#8d8d9a;--txt-ph:#6c6c78;--gold-txt:#ffd24d;--shadow-pnl:0 24px 40px -20px rgba(0,0,0,.9),0 8px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);--shadow-card:0 8px 14px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+
+/* ===== GEOMETRIA (igual ao frame RAV.GAMES) ===== */
+#frame,.prism{position:relative}
+#frame{width:1303px;height:608px;z-index:10}
+main{position:absolute;pointer-events:none;top:91px;left:0;width:1303px;height:487px}
+#left-panel{position:absolute;top:30px;left:0;width:272px;height:473px;pointer-events:none}
+#right-panel{position:absolute;top:30px;right:0;width:272px;height:473px;pointer-events:none}
+#left-inner,#right-inner{width:340px;transform:scale(.8);transform-origin:top left;position:absolute;top:0;left:0}
+#section-tools,#section-fav{width:340px;height:590px;pointer-events:auto;display:flex;flex-direction:column;animation:abrir .35s ease both}
+
+/* ===== VIDRO / PRISMA ===== */
+.prism::before{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;padding:1px;background:var(--prism);opacity:.55;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.sheen::after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.1) 0,rgba(255,255,255,.02) 28%,rgba(255,255,255,0) 45%)}
+.panel{background:linear-gradient(180deg,rgba(var(--glass-top),calc(.3 + .58*var(--g))),rgba(var(--glass-bot),calc(.4 + .55*var(--g))));border-radius:18px;box-shadow:var(--shadow-pnl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--txt-main)}
+.panel-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));flex-shrink:0}
+.panel-head::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--prism);opacity:.55}
+.panel-head h2{margin:0;display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#fff;white-space:nowrap}
+.panel-head h2.rav-logo{gap:0;font-size:24px;letter-spacing:.02em;line-height:1}
+.rav-logo .dot{color:var(--gold-txt)}
+.brand-prism{background:var(--prism);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(190,160,255,.35))}
+.badge{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);color:#fff;box-shadow:var(--hi);white-space:nowrap}
+.badge b{color:var(--gold-txt);font-weight:900}
+
+/* ===== CORPO ===== */
+.tl-body,.fv-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px 12px}
+.tl-search{height:44px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 8px 0 13px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line-hi);box-shadow:var(--hi);transition:border-color .15s,box-shadow .15s}
+.tl-search:focus-within{border-color:rgba(255,255,255,.75);box-shadow:0 0 14px rgba(180,160,255,.4)}
+.tl-search svg{width:19px;height:19px;color:var(--txt-muted);flex-shrink:0}
+#tl-q{flex:1;min-width:0;height:100%;border:0;outline:0;background:0 0;color:#fff;font-family:inherit;font-size:15px;font-weight:700;-webkit-appearance:none;appearance:none}
+#tl-q::placeholder{color:var(--txt-ph);opacity:1}
+#tl-clear{width:28px;height:28px;flex-shrink:0;border-radius:9px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;padding:0}
+#tl-clear svg{width:14px;height:14px;color:#fff}
+#tl-clear:hover{background:rgba(255,90,120,.25)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding:2px 6px 4px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.scroll::-webkit-scrollbar{width:5px}
+.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:10px}
+.vw{animation:abrir .25s ease both}
+
+/* ===== THUMB ESTÁTICO ===== */
+canvas.th{display:block;flex-shrink:0;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 100%) 0 0/240px 100%;animation:brilho 1.2s linear infinite}
+canvas.th.ok,canvas.th.miss{animation:none;background:none}
+canvas.th.miss{background:rgba(255,255,255,.04)}
+
+/* ===== GRADE DE POWERS ===== */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pw{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px 6px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.012));box-shadow:var(--shadow-card);min-width:0;transition:transform .15s,border-color .15s,box-shadow .2s}
+.pw:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.55);box-shadow:0 0 14px rgba(190,160,255,.35),var(--shadow-card)}
+.pw:active{transform:translateY(1px)}
+.pw canvas.th{width:48px;height:48px}
+.pw span{width:100%;font-size:10.5px;font-weight:700;color:var(--txt-soft);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-new.free{background:#7af5c8;box-shadow:0 0 8px rgba(122,245,200,.5)}
+.tag-new{position:absolute;top:-5px;right:-3px;font-size:8.5px;font-weight:900;letter-spacing:.05em;font-style:normal;padding:1px 5px;border-radius:6px;color:#0b0b10;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6)}
+
+/* ===== CARTÕES DE SMILEY ===== */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sm{position:relative;min-width:0}
+.sm-copy{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 7px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:var(--shadow-card);transition:border-color .15s,box-shadow .2s,transform .15s}
+.sm-copy:hover{border-color:rgba(255,255,255,.55);box-shadow:0 0 14px rgba(190,160,255,.3),var(--shadow-card)}
+.sm-copy:active{transform:scale(.96)}
+.sm-copy canvas.th{width:58px;height:58px}
+.sm-copy code{max-width:100%;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.4);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;color:var(--gold-txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-copy code.longo{font-size:9.5px;letter-spacing:-.02em;padding:2px 5px}
+.sm-copy small{max-width:100%;margin-top:-3px;font-size:9.5px;font-weight:700;color:var(--txt-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-copy.copiado{border-color:#7af5c8;box-shadow:0 0 14px rgba(122,245,200,.45)}
+.star,.rm{position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;border:0;border-radius:9px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.45);transition:color .15s,background .15s}
+.star svg,.rm svg{width:15px;height:15px}
+.star:hover{color:#fff;background:rgba(0,0,0,.65)}
+.star.on{color:var(--gold-txt)}
+.star.on svg{fill:currentColor;filter:drop-shadow(0 0 6px rgba(255,210,77,.7))}
+.star.pop{animation:favPop .35s ease}
+.rm:hover{color:#fff;background:rgba(255,90,120,.45)}
+
+/* ===== CABEÇALHO DO POWER ===== */
+.pw-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);box-shadow:var(--hi)}
+.back{width:32px;height:44px;flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
+.back:hover{background:rgba(255,255,255,.14)}
+.back svg{width:17px;height:17px}
+.pw-head canvas.th{width:46px;height:46px}
+.pw-info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.pw-info b{font-size:18px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-info span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--txt-muted)}
+.st{padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.st.Limited{color:var(--gold-txt);background:rgba(255,214,90,.12);border:1px solid rgba(255,214,90,.35)}
+.st.Unlimited{color:#9fe8ff;background:rgba(110,220,255,.1);border:1px solid rgba(110,220,255,.32)}
+.st.Free{color:#7af5c8;background:rgba(122,245,200,.1);border:1px solid rgba(122,245,200,.32)}
+.st.Collection{color:#ff9ad9;background:rgba(255,122,217,.1);border:1px solid rgba(255,122,217,.32)}
+
+/* ===== TÍTULOS / ESTADOS ===== */
+.sec-t{display:flex;align-items:center;gap:7px;margin:4px 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-muted)}
+.sec-t small{padding:0 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#fff;letter-spacing:0;font-size:10.5px}
+.sec-t+.grid4,.sec-t+.grid3{margin-bottom:14px}
+.mais{margin:2px 0 8px;font-size:11.5px;font-weight:600;color:var(--txt-muted);text-align:center}
+.vazio{height:100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center;font-size:13px;font-weight:600;line-height:1.45;color:var(--txt-muted)}
+.vazio svg{width:44px;height:44px;color:rgba(255,255,255,.25)}
+.vazio b{color:#fff}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#b38cff;animation:girar .8s linear infinite}
+.btn{height:38px;padding:0 16px;border-radius:12px;border:1px solid var(--line-hi);background:rgba(255,255,255,.08);font-size:13px;font-weight:800;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,filter .15s}
+.btn:hover{background:rgba(255,255,255,.15)}
+.btn svg{width:15px;height:15px}
+.btn.prisma{border:0;color:#0b0b10;background:var(--prism);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 14px rgba(190,160,255,.4)}
+.btn.prisma:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.perigo{color:#ff8fa3}
+.btn.perigo.confirma{color:#fff;background:#e11d48;border-color:#ff8fa3}
+
+/* ===== FAVORITOS ===== */
+.fv-foot{display:flex;gap:8px;flex-shrink:0}
+.fv-foot .btn{flex:1}
+.fv-dica{flex-shrink:0;margin-top:-2px;font-size:11px;font-weight:600;color:var(--txt-muted);text-align:center}
+
+/* ===== CONTA / LOGIN ===== */
+.fv-conta{flex-shrink:0;display:flex;align-items:center;gap:9px;min-height:50px;padding:7px 8px 7px 9px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);box-shadow:var(--hi)}
+.fv-conta .av{width:36px;height:36px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--prism);color:#0b0b10;font-size:16px;font-weight:900}
+.fv-conta .info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.fv-conta .info b{font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv-conta .info small{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--txt-muted)}
+.fv-conta .info small i{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.fv-conta .info small.ok{color:#7af5c8}
+.fv-conta .info small.sync{color:#9fe8ff}
+.fv-conta .info small.err{color:#ff8fa3;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.fv-conta .txt{flex:1;min-width:0;font-size:11.5px;font-weight:600;line-height:1.3;color:var(--txt-soft)}
+.fv-conta .txt b{color:#fff}
+.fv-conta .btn{height:34px;padding:0 12px;font-size:12.5px;flex-shrink:0}
+.link-sair{flex-shrink:0;padding:4px 6px;border:0;background:0 0;font-size:12px;font-weight:700;color:var(--txt-muted);text-decoration:underline;text-underline-offset:3px}
+.link-sair:hover{color:#fff}
+#fv-login{position:absolute;left:0;right:0;top:58px;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 20px 18px;text-align:center;border-radius:0 0 18px 18px;background:linear-gradient(180deg,rgba(20,20,26,.97),rgba(8,8,11,.98));animation:abrir .25s ease both}
+#fv-login h3{margin:4px 0 0;font-size:26px;font-weight:900;color:#fff}
+#fv-login>p{margin:-6px 0 4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--txt-soft)}
+.lg-campo{width:100%;height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line-hi);box-shadow:var(--hi);transition:border-color .15s,box-shadow .15s}
+.lg-campo:focus-within{border-color:rgba(255,255,255,.75);box-shadow:0 0 14px rgba(180,160,255,.4)}
+.lg-campo>span{font-size:14px;font-weight:700;color:var(--txt-muted);margin-right:auto}
+#lg-nome{flex:1;min-width:0;height:100%;border:0;outline:0;background:0 0;color:#fff;font-family:inherit;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
+#lg-nome::placeholder{color:var(--txt-ph);opacity:1}
+.lg-pin{display:flex;gap:7px}
+.lg-pin input{width:36px;height:38px;padding:0;border-radius:10px;text-align:center;border:1px solid var(--line-hi);outline:0;background:rgba(0,0,0,.45);color:var(--gold-txt);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;font-weight:800;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+.lg-pin input:focus{border-color:rgba(255,255,255,.8);box-shadow:0 0 10px rgba(180,160,255,.5)}
+#lg-entrar{width:100%;height:54px;font-size:20px;font-weight:900;letter-spacing:.1em;border-radius:16px}
+#lg-msg{min-height:36px;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--txt-soft)}
+#lg-msg.err{color:#ff8fa3}
+#lg-msg.ok{color:#7af5c8}
+.lg-dica{margin-top:auto;font-size:11px;font-weight:600;line-height:1.4;color:var(--txt-muted)}
+@keyframes shake{0%,to{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.shake{animation:shake .4s ease}
+
+/* ===== TOAST ===== */
+.toast{position:absolute;top:66px;left:50%;z-index:30;transform:translate(-50%,-10px);opacity:0;pointer-events:none;max-width:300px;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(10,10,14,.94);border:1px solid var(--line-hi);color:#fff;transition:opacity .25s,transform .25s}
+#tl-toast{top:auto;bottom:16px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{color:#7af5c8}
+.toast.err{color:#ff8fa3}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+</svg>
+
+<div id="frame"><main>
+
+  <!-- ===== ESQUERDA: RAV.TOOLS ===== -->
+  <aside id="left-panel"><div id="left-inner">
+    <section id="section-tools" class="panel prism sheen">
+      <div class="panel-head">
+        <h2 class="rav-logo">RAV<span class="dot">.</span><span class="brand-prism">TOOLS</span></h2>
+        <span class="badge" id="tl-count">carregando…</span>
+      </div>
+      <div class="tl-body">
+        <label class="tl-search">
+          <svg><use href="#i-busca"/></svg>
+          <input id="tl-q" type="text" maxlength="40" placeholder="Buscar power ou smiley" spellcheck="false" autocomplete="off">
+          <button type="button" id="tl-clear" class="hidden" title="Limpar busca"><svg><use href="#i-x"/></svg></button>
+        </label>
+        <div id="tl-view" class="scroll"></div>
+      </div>
+      <div class="toast" id="tl-toast"></div>
+    </section>
+  </div></aside>
+
+  <!-- ===== DIREITA: MEUS SMILES FAV ===== -->
+  <aside id="right-panel"><div id="right-inner">
+    <section id="section-fav" class="panel prism sheen">
+      <div class="panel-head">
+        <h2><svg style="width:24px;height:24px;color:var(--gold-txt);fill:currentColor"><use href="#i-estrela"/></svg>Meus Smiles</h2>
+        <span class="badge">FAV <b id="fv-count">0</b></span>
+      </div>
+      <div class="fv-body">
+        <div class="fv-conta" id="fv-conta"></div>
+        <div id="fv-list" class="scroll"></div>
+        <div class="fv-dica" id="fv-dica">Toque no smiley para copiar o código</div>
+        <div class="fv-foot">
+          <button type="button" class="btn prisma" id="fv-copy"><svg><use href="#i-copiar"/></svg>Copiar todos</button>
+          <button type="button" class="btn perigo" id="fv-clear"><svg><use href="#i-lixo"/></svg>Limpar</button>
+        </div>
+      </div>
+      <div id="fv-login" class="hidden">
+        <h3>Entrar</h3>
+        <p>Seus favoritos ficam salvos na sua conta e aparecem em qualquer aparelho.</p>
+        <label class="lg-campo" id="lg-f-nome"><svg style="width:20px;height:20px;color:var(--txt-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="lg-nome" maxlength="16" placeholder="Seu nome" spellcheck="false" autocomplete="off"></label>
+        <div class="lg-campo" id="lg-f-pin"><svg style="width:20px;height:20px;color:var(--txt-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Senha</span><div class="lg-pin" id="lg-pin"><input type="password" inputmode="numeric" maxlength="1" aria-label="Dígito 1"><input type="password" inputmode="numeric" maxlength="1" aria-label="Dígito 2"><input type="password" inputmode="numeric" maxlength="1" aria-label="Dígito 3"><input type="password" inputmode="numeric" maxlength="1" aria-label="Dígito 4"></div></div>
+        <button type="button" class="btn prisma" id="lg-entrar">ENTRAR</button>
+        <div id="lg-msg"></div>
+        <button type="button" class="link-sair" id="lg-cancelar">Cancelar</button>
+        <div class="lg-dica">Primeira vez? Escolha um nome e uma senha de 4 números para criar sua conta. Não use uma senha que você usa em outro lugar.</div>
+      </div>
+      <div class="toast" id="fv-toast"></div>
+    </section>
+  </div></aside>
+
+</main></div>
+
+<script>
+/* ==================== CONFIGURAÇÃO ==================== */
+const CFG = {
+  api: 'https://illuxat.com/api/powers/list/all',              // nomes dos powers e smilies
+  img: n => 'https://s0.xat.com/web_gear/chat/GetStrip8.php?c=a_(' + encodeURIComponent(n) + ')_40', // imagem (_40 = 84px nos smilies de power)
+  cacheKey: 'ravtools-powers-v1',
+  favKey: 'ravtools-fav-v1',
+  contaApi: 'https://br-curly-violet-bm703qxn-favs.compute.c-18.us-east-1.aws.neon.tech', // função Neon (login + favoritos)
+  sessaoKey: 'ravtools-sessao-v1',
+  cacheMs: 6 * 3600 * 1000,      // guarda a lista no aparelho por 6 h
+  maxPowersBusca: 24,
+  maxSmiliesBusca: 60,
+  carregamentosJuntos: 6,        // quantas imagens baixar ao mesmo tempo
+  // Smilies grátis (fonte: wiki.xat.com/Free_smilies e /Free_smilies/Other) - a API da illuxat não lista estes
+  gratis: [
+    { id: -1, name: 'Yellow', principal: 'smile', smilies: '3d,6,a,aghast,agitated,annoyed,applause,ashamed,astonished,babythrow,beye,biggrin,blk,blowkiss,bowing,candyeat,cb,cd,chew,chkl,cloud,confounded,confused,contempt,content,cool,crazy,crown,crs,cry2,cute,cyc,d,dab,daydream,dead,depressed,desire,dhat,dollar,dream,drooling,dull,ecstatic,eek,emo,evil,eyes,facemask,farewell,fedup,flowerthrow,flushed,flustered,folded,flip,frown,fs,furious,g1,gagged,genius,gloomy,goo,goth,grad,hairf2,hairf3,hairf4,hairm2,hattip,hello,here,hey,hi,hih,hmm,hug,hula,idc,inlove,jester,jolly,joyful,kiss,kissing,livid,look,loving,mad,meloneat,memory,mischief,nc,ninja,nme,no,noface,nod,nrd,ohsure,ok,omg,ono,ooo,palms,partyhat,pce,pensive,phew,point,police,pray,prop,pty,puke,punk,redface,rofl,roll,rolling,sad,sarcastic,scn,screaming,shadesoff,sherlock,shh,shifty,shock,sidetear,sinister,slap,sleep,sleepy,smart,smile,smirk,smirk2,smug,sour,sphinx,spin2,sry,steaming,straw,stressing,swear,sweat,swt,think,thumbsdown,thumbsup,tipsy,tired,tmi,toj,tongue,ttm,twitch,um,un,unamused,unreal,vampire,victory,wacky,wailing,waiting,wary,weary,what,whatever,whew,whistling,wink,wt,xd,xday,xp,yum,zany,zip2' },
+    { id: -2, name: 'Outros', principal: 'star', smilies: '3tomoe,8ball,a1,airplane,alien,amy,ao,arbiter,argue,b,beaker,bear,beast,bin,bio,blood,bomb,bot1,boy,bugs,c,ca,cat,cc,ccc,cdy,censor,champagne,chest,cir,clover,confetti,cotton,countb,cry,danny,deal,deer,dmd,dog,done,dv,dynamite,egg,err,eye,f,fireworks,g,ghat,gifts,globe,grl,grumpy,gst,hearts2,hex,hippo,hk,hly,homer,i,inv,inv2,inv3,ip,ipod,kermit,kirb,l,lb,li,lips,lolwut,lucario,luigi,magic8ball,mangekyou,mario,mario8,mate,mc,mephiles,mewtwo,mgp,mk,mo,moon,mouser,mtoe,mushroom,n,ness,nights,nko,nop,note,o,okp,oo,p,paint,panda,parachute,pball,peach,penguin,pgm,ph,pie,pig,pikachu,pm,pmg,pull,qbone,r,rad,rain,ribbon,rubik,sb,scb,seeall,shadow,shark,sm,sman,smashball,snow,snta,so,sonic,ss,star,stickairguitar,stickangry,stickkungfu,stickman,stickman2,stickman3,stickymca,sun,surprise,t,tox,tp,tri,turkey,u,ugc,ush,wwe,x,x3,xana,xj9,xstk,xtre,y,yoshi,yt,yy' }
+  ]
+};
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s || '').toLowerCase().replace(/[()\s]/g, '');
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  };
+
+  /* ---------- estado ---------- */
+  let POWERS = [];          // [{id,name,status,xats,smilies:[...]}] mais novo primeiro
+  let SMILES = [];          // [{n, p}] índice de busca
+  let BYID = new Map();
+  let LATEST = 0, NPAGOS = 0, erroAPI = false;
+  let FAV = [];             // [{n, p}]
+  let view = { tipo: 'lista' };
+  let scrollLista = 0;
+  const vwEl = $('tl-view'), fvEl = $('fv-list'), qEl = $('tl-q');
+
+  /* ---------- imagem estática (1º quadro do sprite) ---------- */
+  const quadros = new Map();
+  const fila = [];
+  let ativos = 0;
+  function bombear() {
+    while (ativos < CFG.carregamentosJuntos && fila.length) {
+      const job = fila.shift(); ativos++;
+      job().then(() => { ativos--; bombear(); });
+    }
+  }
+  function quadro(nome) {
+    const k = nome.toLowerCase();
+    if (quadros.has(k)) return quadros.get(k);
+    const p = new Promise(res => {
+      fila.push(() => new Promise(fim => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = im.naturalWidth || 84; c.height = im.naturalHeight || 84;
+          try { c.getContext('2d').drawImage(im, 0, 0); res(c); } catch (e) { res(null); }
+          fim();
+        };
+        im.onerror = () => { res(null); fim(); };
+        im.src = CFG.img(nome);
+      }));
+      bombear();
+    });
+    quadros.set(k, p);
+    return p;
+  }
+  function pintar(cv) {
+    quadro(cv.dataset.n).then(src => {
+      if (!src) { cv.classList.add('miss'); return; }
+      const ctx = cv.getContext('2d');
+      const s = Math.min(cv.width / src.width, cv.height / src.height);
+      const w = src.width * s, h = src.height * s;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      cv.classList.add('ok');
+    });
+  }
+  const obsL = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { obsL.unobserve(e.target); pintar(e.target); } }, { root: vwEl, rootMargin: '160px 0px' });
+  const obsR = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { obsR.unobserve(e.target); pintar(e.target); } }, { root: fvEl, rootMargin: '160px 0px' });
+  const codigo = n => '<code' + (n.length > 9 ? ' class="longo"' : '') + '>(' + esc(n) + ')</code>';
+  const thumb = n => '<canvas class="th" width="96" height="96" data-n="' + esc(n) + '"></canvas>';
+  const observar = (el, obs) => el.querySelectorAll('canvas.th:not(.ok):not(.miss)').forEach(c => obs.observe(c));
+
+  /* ---------- copiar ---------- */
+  async function copiar(texto) {
+    let ok = false;
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;-webkit-user-select:text;user-select:text';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, texto.length);
+    try { ok = document.execCommand('copy'); } catch (e) { }
+    ta.remove();
+    if (!ok && navigator.clipboard) { try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) { } }
+    return ok;
+  }
+  const timers = {};
+  function toast(id, msg, tipo) {
+    const t = $(id);
+    t.textContent = msg; t.className = 'toast show ' + (tipo || '');
+    clearTimeout(timers[id]); timers[id] = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  /* ---------- favoritos ---------- */
+  function carregarFav() {
+    try { const a = JSON.parse(store.get(CFG.favKey) || '[]'); FAV = Array.isArray(a) ? a.filter(x => x && x.n) : []; } catch (e) { FAV = []; }
+  }
+  const salvarFav = () => { store.set(CFG.favKey, JSON.stringify(FAV)); if (SESS) agendarSync(); };
+
+  /* ---------- conta (Neon) ---------- */
+  let SESS = null;              // { token, nome }
+  let estadoSync = 'ok';        // ok | sync | err
+  let tSync = null, syncPendente = false, syncRodando = false;
+  try { const x = JSON.parse(store.get(CFG.sessaoKey) || 'null'); if (x && x.token && x.nome) SESS = x; } catch (e) { }
+  const guardarSessao = () => store.set(CFG.sessaoKey, SESS ? JSON.stringify(SESS) : '');
+  async function api(caminho, metodo, corpo) {
+    const h = { 'content-type': 'application/json' };
+    if (SESS) h.authorization = 'Bearer ' + SESS.token;
+    const r = await fetch(CFG.contaApi + caminho, { method: metodo || 'GET', headers: h, body: corpo ? JSON.stringify(corpo) : undefined });
+    let d = null; try { d = await r.json(); } catch (e) { }
+    return d || { ok: false, erro: 'SEM_CONEXAO' };
+  }
+  function sessaoExpirou() {
+    SESS = null; guardarSessao(); desenharConta();
+    toast('fv-toast', 'Sua sessão expirou. Entre de novo.', 'err');
+  }
+  function marcarSync(e) { estadoSync = e; desenharConta(); }
+  function agendarSync() { syncPendente = true; marcarSync('sync'); clearTimeout(tSync); tSync = setTimeout(sincronizar, 700); }
+  async function sincronizar() {
+    if (!SESS || syncRodando) return;
+    syncRodando = true; syncPendente = false;
+    try {
+      const d = await api('/favs', 'PUT', { favs: FAV });
+      if (d.ok) marcarSync(syncPendente ? 'sync' : 'ok');
+      else if (d.erro === 'SESSAO_INVALIDA') sessaoExpirou();
+      else { syncPendente = true; marcarSync('err'); }
+    } catch (e) { syncPendente = true; marcarSync('err'); }
+    syncRodando = false;
+    if (syncPendente && estadoSync === 'sync') sincronizar();
+  }
+  async function puxarDaConta() {
+    if (!SESS || syncPendente || syncRodando) return;
+    try {
+      const d = await api('/favs');
+      if (d.ok) { FAV = d.favs || []; store.set(CFG.favKey, JSON.stringify(FAV)); desenharFav(); marcarEstrelas(); marcarSync('ok'); }
+      else if (d.erro === 'SESSAO_INVALIDA') sessaoExpirou();
+    } catch (e) { marcarSync('err'); }
+  }
+  function desenharConta() {
+    const el = $('fv-conta');
+    if (!SESS) {
+      el.innerHTML = '<div class="txt">Entre para guardar seus favoritos <b>na nuvem</b>.</div><button type="button" class="btn prisma" id="fv-abrir-login">Entrar</button>';
+      return;
+    }
+    const st = estadoSync === 'ok' ? '<small class="ok"><i></i>Salvo na nuvem</small>'
+      : estadoSync === 'sync' ? '<small class="sync"><i></i>Salvando…</small>'
+        : '<small class="err" id="fv-retry" title="Tentar de novo"><i></i>Não salvou · tentar de novo</small>';
+    el.innerHTML = '<span class="av">' + esc(SESS.nome.charAt(0).toUpperCase()) + '</span><div class="info"><b>' + esc(SESS.nome) + '</b>' + st + '</div><button type="button" class="link-sair" id="fv-sair">Sair</button>';
+  }
+  const pinEls = () => Array.from($('lg-pin').querySelectorAll('input'));
+  function abrirLogin() {
+    $('fv-login').classList.remove('hidden');
+    $('lg-msg').textContent = ''; $('lg-msg').className = '';
+    pinEls().forEach(i => i.value = '');
+    setTimeout(() => ($('lg-nome').value ? pinEls()[0] : $('lg-nome')).focus(), 50);
+  }
+  const fecharLogin = () => $('fv-login').classList.add('hidden');
+  function tremer(id) { const e = $(id); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+  const MSG = {
+    NOME_INVALIDO: 'O nome precisa ter de 3 a 16 letras ou números (pode usar _ . -).',
+    PIN_INVALIDO: 'A senha precisa ter 4 números.',
+    BLOQUEADO: 'Muitas senhas erradas. Tente de novo em alguns minutos.',
+    MUITAS_TENTATIVAS: 'Muitas tentativas desta rede. Espere 1 minuto.',
+    SEM_CONEXAO: 'Sem conexão com o servidor. Tente de novo.'
+  };
+  let entrando = false;
+  async function entrar() {
+    if (entrando) return;
+    const nome = $('lg-nome').value.trim().replace(/\s+/g, ' ');
+    const pin = pinEls().map(i => i.value).join('');
+    const msg = $('lg-msg');
+    if (!/^[\p{L}\p{N}_.\- ]{3,16}$/u.test(nome)) { tremer('lg-f-nome'); msg.className = 'err'; msg.textContent = MSG.NOME_INVALIDO; $('lg-nome').focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { tremer('lg-f-pin'); msg.className = 'err'; msg.textContent = MSG.PIN_INVALIDO; (pinEls().find(i => !i.value) || pinEls()[0]).focus(); return; }
+    entrando = true; $('lg-entrar').disabled = true; $('lg-entrar').textContent = 'ENTRANDO…'; msg.className = ''; msg.textContent = '';
+    let d;
+    try { d = await api('/entrar', 'POST', { nome, pin }); } catch (e) { d = { ok: false, erro: 'SEM_CONEXAO' }; }
+    entrando = false; $('lg-entrar').disabled = false; $('lg-entrar').textContent = 'ENTRAR';
+    if (!d.ok) {
+      pinEls().forEach(i => i.value = ''); pinEls()[0].focus(); tremer('lg-f-pin');
+      msg.className = 'err';
+      msg.textContent = d.erro === 'SENHA_ERRADA' ? 'Senha errada (' + d.restantes + (d.restantes === 1 ? ' tentativa restante).' : ' tentativas restantes).')
+        : d.erro === 'BLOQUEADO' && d.minutos ? 'Muitas senhas erradas. Tente de novo em ' + d.minutos + ' min.'
+          : (MSG[d.erro] || MSG.SEM_CONEXAO);
+      return;
+    }
+    SESS = { token: d.token, nome: d.nome }; guardarSessao();
+    // junta o que já estava favoritado neste aparelho com o que está na conta
+    const daConta = Array.isArray(d.favs) ? d.favs : [];
+    const juntos = daConta.slice();
+    for (const f of FAV) if (!juntos.some(x => x.n.toLowerCase() === f.n.toLowerCase())) juntos.push(f);
+    const mudou = juntos.length !== daConta.length;
+    FAV = juntos; store.set(CFG.favKey, JSON.stringify(FAV));
+    fecharLogin(); desenharFav(); marcarEstrelas();
+    if (mudou) agendarSync(); else marcarSync('ok');
+    toast('fv-toast', d.novo ? 'Conta criada! Bem-vindo, ' + d.nome : 'Olá, ' + d.nome + '!', 'ok');
+  }
+  async function sair() {
+    const s = SESS;
+    clearTimeout(tSync); syncPendente = false;
+    if (s) api('/sair', 'POST', {}).catch(() => { });
+    SESS = null; guardarSessao();
+    FAV = []; store.set(CFG.favKey, '[]');
+    desenharFav(); marcarEstrelas(); desenharConta();
+    toast('fv-toast', 'Você saiu. Seus favoritos continuam salvos na conta.');
+  }
+  const ehFav = n => FAV.some(f => f.n.toLowerCase() === n.toLowerCase());
+  function alternarFav(n, p) {
+    const i = FAV.findIndex(f => f.n.toLowerCase() === n.toLowerCase());
+    if (i >= 0) FAV.splice(i, 1); else FAV.unshift({ n, p: p || '' });
+    salvarFav(); desenharFav(); marcarEstrelas();
+    return i < 0;
+  }
+  function marcarEstrelas() {
+    vwEl.querySelectorAll('.sm').forEach(el => {
+      const st = el.querySelector('.star');
+      if (st) st.classList.toggle('on', ehFav(el.dataset.n));
+    });
+  }
+  function desenharFav() {
+    $('fv-count').textContent = FAV.length;
+    $('fv-copy').disabled = !FAV.length;
+    $('fv-clear').disabled = !FAV.length;
+    $('fv-dica').classList.toggle('hidden', !FAV.length);
+    if (!FAV.length) {
+      fvEl.innerHTML = '<div class="vazio"><svg><use href="#i-estrela"/></svg><div>Nenhum favorito ainda.<br>Toque na <b>★</b> de um smiley no <b>RAV.TOOLS</b> para guardar aqui.</div></div>';
+      return;
+    }
+    fvEl.innerHTML = '<div class="grid3 vw">' + FAV.map(f =>
+      '<div class="sm" data-n="' + esc(f.n) + '"><button type="button" class="sm-copy" title="Copiar (' + esc(f.n) + ')">' + thumb(f.n) +
+      codigo(f.n) + (f.p ? '<small>' + esc(f.p) + '</small>' : '') + '</button>' +
+      '<button type="button" class="rm" title="Remover dos favoritos"><svg><use href="#i-x"/></svg></button></div>'
+    ).join('') + '</div>';
+    observar(fvEl, obsR);
+  }
+
+  /* ---------- cartões ---------- */
+  function cartaoPower(p) {
+    const main = p.smilies[0] || p.name;
+    return '<button type="button" class="pw" data-id="' + p.id + '" title="' + esc(p.name) + ' · ' + p.smilies.length + ' smilies">' +
+      thumb(main) + '<span>' + esc(p.name) + '</span>' + (p.id === LATEST ? '<i class="tag-new">NOVO</i>' : '') + (p.id < 0 ? '<i class="tag-new free">GRÁTIS</i>' : '') + '</button>';
+  }
+  function cartaoSmiley(n, p, mostrarPower) {
+    return '<div class="sm" data-n="' + esc(n) + '" data-p="' + esc(p) + '">' +
+      '<button type="button" class="sm-copy" title="Copiar (' + esc(n) + ')">' + thumb(n) + codigo(n) +
+      (mostrarPower ? '<small>' + esc(p) + '</small>' : '') + '</button>' +
+      '<button type="button" class="star' + (ehFav(n) ? ' on' : '') + '" title="Favoritar"><svg><use href="#i-estrela"/></svg></button></div>';
+  }
+
+  /* ---------- telas da esquerda ---------- */
+  function telaCarregando() { vwEl.innerHTML = '<div class="vazio"><div class="spin"></div><div>Carregando powers…</div></div>'; }
+  function telaLista() {
+    view = { tipo: 'lista' };
+    const gr = POWERS.filter(p => p.id < 0), pg = POWERS.filter(p => p.id > 0);
+    let h = '<div class="vw"><div class="sec-t">Grátis</div><div class="grid4">' + gr.map(cartaoPower).join('') + '</div>';
+    if (pg.length) h += '<div class="sec-t">Powers <small>' + pg.length + '</small> Smilies <small>' + SMILES.length + '</small></div><div class="grid4">' + pg.map(cartaoPower).join('') + '</div>';
+    if (erroAPI) h += '<div class="vazio" style="min-height:150px"><div>Não consegui carregar os powers.</div><button type="button" class="btn prisma" id="tl-retry">Tentar de novo</button></div>';
+    vwEl.innerHTML = h + '</div>';
+    vwEl.scrollTop = scrollLista;
+    observar(vwEl, obsL);
+  }
+  function telaPower(id) {
+    const p = BYID.get(id); if (!p) return;
+    if (view.tipo === 'lista') scrollLista = vwEl.scrollTop;
+    view = { tipo: 'power', id, volta: view.tipo === 'busca' ? 'busca' : 'lista', scrollBusca: view.tipo === 'busca' ? vwEl.scrollTop : 0 };
+    vwEl.innerHTML = '<div class="vw"><div class="pw-head"><button type="button" class="back" title="Voltar"><svg><use href="#i-voltar"/></svg></button>' +
+      thumb(p.smilies[0] || p.name) +
+      '<div class="pw-info"><b>' + esc(p.name) + '</b><span>' + (p.id > 0 ? '#' + p.id : '') + (p.status ? ' <i class="st ' + esc(p.status) + '">' + esc(p.status) + '</i>' : '') +
+      ' · ' + p.smilies.length + ' smilies' + (p.xats ? ' · ' + esc(p.xats) + ' xats' : '') + '</span></div></div>' +
+      '<div class="grid3">' + p.smilies.map(n => cartaoSmiley(n, p.name, false)).join('') + '</div></div>';
+    vwEl.scrollTop = 0;
+    observar(vwEl, obsL);
+  }
+  function telaBusca(q) {
+    const nq = norm(q);
+    const ord = (a, b) => (b.s - a.s) || (a.k.length - b.k.length);
+    const pw = [];
+    for (const p of POWERS) {
+      const k = p.name.toLowerCase();
+      if (p.id > 0 && String(p.id) === nq) pw.push({ p, k, s: 3 });
+      else if (k === nq) pw.push({ p, k, s: 3 });
+      else if (k.startsWith(nq)) pw.push({ p, k, s: 2 });
+      else if (k.includes(nq)) pw.push({ p, k, s: 1 });
+    }
+    pw.sort(ord);
+    const sm = [];
+    for (const x of SMILES) {
+      const k = x.n.toLowerCase();
+      if (k === nq) sm.push({ x, k, s: 3 });
+      else if (k.startsWith(nq)) sm.push({ x, k, s: 2 });
+      else if (k.includes(nq)) sm.push({ x, k, s: 1 });
+    }
+    sm.sort(ord);
+    view = { tipo: 'busca', q };
+    if (!pw.length && !sm.length) {
+      vwEl.innerHTML = '<div class="vazio"><svg><use href="#i-busca"/></svg><div>Nada encontrado para <b>' + esc(q) + '</b>.</div></div>';
+      return;
+    }
+    let h = '<div class="vw">';
+    if (pw.length) {
+      h += '<div class="sec-t">Powers <small>' + pw.length + '</small></div><div class="grid4">' + pw.slice(0, CFG.maxPowersBusca).map(o => cartaoPower(o.p)).join('') + '</div>';
+      if (pw.length > CFG.maxPowersBusca) h += '<div class="mais">Mostrando ' + CFG.maxPowersBusca + ' de ' + pw.length + ' powers. Digite mais para filtrar.</div>';
+    }
+    if (sm.length) {
+      h += '<div class="sec-t">Smilies <small>' + sm.length + '</small></div><div class="grid3">' + sm.slice(0, CFG.maxSmiliesBusca).map(o => cartaoSmiley(o.x.n, o.x.p, true)).join('') + '</div>';
+      if (sm.length > CFG.maxSmiliesBusca) h += '<div class="mais">Mostrando ' + CFG.maxSmiliesBusca + ' de ' + sm.length + ' smilies. Digite mais para filtrar.</div>';
+    }
+    vwEl.innerHTML = h + '</div>';
+    vwEl.scrollTop = 0;
+    observar(vwEl, obsL);
+  }
+  function voltar() {
+    if (view.volta === 'busca' && qEl.value.trim()) { const s = view.scrollBusca; telaBusca(qEl.value.trim()); vwEl.scrollTop = s; }
+    else telaLista();
+  }
+
+  /* ---------- dados ---------- */
+  function compactar(json) {
+    const d = json && json.data ? (Array.isArray(json.data) ? json.data : Object.values(json.data)) : [];
+    return d.map(p => [Number(p.Id) || 0, String(p.Name || ''), String(p.Status || ''), (p.Prices && p.Prices.xats) || '', (Array.isArray(p.Smileys) ? p.Smileys : []).map(String).filter(Boolean)])
+      .filter(p => p[1]);
+  }
+  function usar(lista) {
+    const pagos = lista.map(a => ({ id: a[0], name: a[1], status: a[2], xats: a[3], smilies: a[4] })).sort((a, b) => b.id - a.id);
+    const gratis = CFG.gratis.map(g => {
+      const sm = g.smilies.split(',').filter(Boolean);
+      const i = sm.indexOf(g.principal); if (i > 0) { sm.splice(i, 1); sm.unshift(g.principal); }
+      return { id: g.id, name: g.name, status: 'Free', xats: '', smilies: sm };
+    });
+    POWERS = gratis.concat(pagos);
+    BYID = new Map(POWERS.map(p => [p.id, p]));
+    LATEST = pagos.length ? pagos[0].id : 0;
+    NPAGOS = pagos.length;
+    const visto = new Set(); SMILES = [];
+    for (const p of POWERS) for (const n of p.smilies) { const k = n.toLowerCase(); if (!visto.has(k)) { visto.add(k); SMILES.push({ n, p: p.name }); } }
+    $('tl-count').innerHTML = NPAGOS ? '<b>' + NPAGOS + '</b> powers' : 'só grátis';
+    if (view.tipo === 'lista' || view.tipo === 'carregando' || view.tipo === 'erro') { if (qEl.value.trim()) telaBusca(qEl.value.trim()); else telaLista(); }
+  }
+  async function carregar() {
+    let cache = null;
+    try { cache = JSON.parse(store.get(CFG.cacheKey) || 'null'); } catch (e) { }
+    if (cache && Array.isArray(cache.list) && cache.list.length) {
+      usar(cache.list);
+      if (Date.now() - (cache.t || 0) < CFG.cacheMs) return;
+    } else { view = { tipo: 'carregando' }; telaCarregando(); }
+    try {
+      const r = await fetch(CFG.api, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const lista = compactar(await r.json());
+      if (!lista.length) throw new Error('vazio');
+      store.set(CFG.cacheKey, JSON.stringify({ t: Date.now(), list: lista }));
+      erroAPI = false;
+      usar(lista);
+    } catch (e) {
+      if (!NPAGOS) { erroAPI = true; view = { tipo: 'lista' }; usar([]); }
+    }
+  }
+
+  /* ---------- eventos ---------- */
+  async function copiarCartao(btn, n, toastId) {
+    const ok = await copiar('(' + n + ')');
+    if (ok) {
+      btn.classList.add('copiado'); setTimeout(() => btn.classList.remove('copiado'), 700);
+      toast(toastId, 'Copiado (' + n + ')', 'ok');
+    } else toast(toastId, 'Não deu para copiar (' + n + ')', 'err');
+  }
+  vwEl.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'tl-retry') { carregar(); return; }
+    if (t.classList.contains('back')) { voltar(); return; }
+    if (t.classList.contains('pw')) { telaPower(Number(t.dataset.id)); return; }
+    const sm = t.closest('.sm'); if (!sm) return;
+    const n = sm.dataset.n;
+    if (t.classList.contains('star')) {
+      const novo = alternarFav(n, sm.dataset.p);
+      t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+      toast('tl-toast', novo ? '★ (' + n + ') nos favoritos' : '(' + n + ') saiu dos favoritos', novo ? 'ok' : '');
+    } else if (t.classList.contains('sm-copy')) copiarCartao(t, n, 'tl-toast');
+  });
+  fvEl.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const sm = t.closest('.sm'); if (!sm) return;
+    const n = sm.dataset.n;
+    if (t.classList.contains('rm')) { alternarFav(n); toast('fv-toast', '(' + n + ') removido'); }
+    else if (t.classList.contains('sm-copy')) copiarCartao(t, n, 'fv-toast');
+  });
+  $('fv-copy').addEventListener('click', async () => {
+    if (!FAV.length) return;
+    const ok = await copiar(FAV.map(f => '(' + f.n + ')').join(' '));
+    toast('fv-toast', ok ? FAV.length + ' códigos copiados' : 'Não deu para copiar', ok ? 'ok' : 'err');
+  });
+  let confirmaLimpar = null;
+  $('fv-clear').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (!confirmaLimpar) {
+      b.classList.add('confirma'); b.lastChild.textContent = 'Confirmar?';
+      confirmaLimpar = setTimeout(() => { b.classList.remove('confirma'); b.lastChild.textContent = 'Limpar'; confirmaLimpar = null; }, 3000);
+      return;
+    }
+    clearTimeout(confirmaLimpar); confirmaLimpar = null;
+    b.classList.remove('confirma'); b.lastChild.textContent = 'Limpar';
+    FAV = []; salvarFav(); desenharFav(); marcarEstrelas();
+    toast('fv-toast', 'Favoritos apagados');
+  });
+  $('fv-conta').addEventListener('click', e => {
+    const t = e.target.closest('button,#fv-retry'); if (!t) return;
+    if (t.id === 'fv-abrir-login') abrirLogin();
+    else if (t.id === 'fv-sair') sair();
+    else if (t.id === 'fv-retry') { marcarSync('sync'); sincronizar(); }
+  });
+  $('lg-cancelar').addEventListener('click', fecharLogin);
+  $('lg-entrar').addEventListener('click', entrar);
+  $('lg-nome').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pinEls()[0].focus(); } });
+  pinEls().forEach((inp, i, todos) => {
+    inp.addEventListener('input', () => {
+      const v = inp.value.replace(/\D/g, '');
+      if (v.length > 1) { v.slice(0, 4).split('').forEach((c, k) => { if (todos[k]) todos[k].value = c; }); (todos[Math.min(v.length, 4) - 1] || inp).focus(); return; }
+      inp.value = v;
+      if (v && i < 3) todos[i + 1].focus();
+      if (v && i === 3) entrar();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && i > 0) { todos[i - 1].value = ''; todos[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === 'Enter') entrar();
+    });
+    inp.addEventListener('paste', e => {
+      const v = (e.clipboardData && e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+      if (!v) return; e.preventDefault();
+      v.split('').forEach((c, k) => { todos[k].value = c; });
+      if (v.length === 4) entrar(); else todos[v.length].focus();
+    });
+  });
+  window.addEventListener('online', () => { if (SESS && syncPendente) sincronizar(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') puxarDaConta(); });
+  let tBusca = null;
+  qEl.addEventListener('input', () => {
+    $('tl-clear').classList.toggle('hidden', !qEl.value);
+    clearTimeout(tBusca);
+    tBusca = setTimeout(() => {
+      if (!POWERS.length) return;
+      const q = qEl.value.trim();
+      if (norm(q)) telaBusca(q); else telaLista();
+    }, 140);
+  });
+  qEl.addEventListener('keydown', e => { if (e.key === 'Escape') { qEl.value = ''; qEl.dispatchEvent(new Event('input')); } });
+  $('tl-clear').addEventListener('click', () => { qEl.value = ''; qEl.dispatchEvent(new Event('input')); qEl.focus(); });
+
+  /* ---------- início ---------- */
+  carregarFav();
+  desenharFav();
+  desenharConta();
+  puxarDaConta();
+  carregar();
+})();
+</script>
+</body>
+</html>
